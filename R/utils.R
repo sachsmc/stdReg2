@@ -7,9 +7,10 @@
 #' @param fit.detail For Cox models, the result of running \link[survival]{coxph.detail} on the model fit
 #'
 #'
-#' @return A list consisting of the Fisher information matrix (I) and the Score equations (U)
+#' @return A list consisting of the derivative of the score, i.e., minus the Fisher information matrix (I), and the Score equations (U)
 #' @export sandwich
 sandwich <- function(fit, data, weights, t, fit.detail) {
+  data <- as.data.frame(data)
   n <- nrow(data)
   if (missing(weights)) {
     weights <- rep(1, n)
@@ -22,9 +23,9 @@ sandwich <- function(fit, data, weights, t, fit.detail) {
     #U <- weights * m * res
     U <- sandwich::estfun(fit)
     U[is.na(U)] <- 0
-    ## Derive Fisher information matrix from asymptotic covariance matrix (MLE theory)
-    ## NOTE: summary(fit)$cov.unscaled is weighted
-    I <- solve(sandwich::bread(fit)) #-solve(summary(fit)$cov.unscaled) / n
+    ## Derivative of the score, i.e., minus the Fisher information matrix
+    ## NOTE: sandwich::bread(fit) is weighted
+    I <- -solve(sandwich::bread(fit)) #-solve(summary(fit)$cov.unscaled) / n
   }
   if (inherits(x = fit, what = "ah")) {  ## from the ivtools package?
     #---meat---

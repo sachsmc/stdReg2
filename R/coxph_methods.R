@@ -162,6 +162,8 @@ standardize_coxph <- function(formula,
   call <- match.call()
 
   measure <- match.arg(measure)
+  ## tibbles and data.tables do not support the base indexing used below
+  data <- as.data.frame(data)
   if (!inherits(values, c("data.frame", "list"))) {
     stop("values is not an object of class list or data.frame")
   }

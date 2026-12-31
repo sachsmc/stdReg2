@@ -18,7 +18,7 @@ sandwich(fit, data, weights, t, fit.detail)
 \item{fit.detail}{For Cox models, the result of running \link[survival]{coxph.detail} on the model fit}
 }
 \value{
-A list consisting of the Fisher information matrix (I) and the Score equations (U)
+A list consisting of the derivative of the score, i.e., minus the Fisher information matrix (I), and the Score equations (U)
 }
 \description{
 Compute the sandwich variance components from a model fit

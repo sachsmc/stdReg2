@@ -326,6 +326,9 @@ parfrailty <- function(formula, data, clusterid, init) {
   #---PREPARATION---
   call <- match.call()
 
+  ## tibbles and data.tables do not support the base indexing used below
+  data <- as.data.frame(data)
+
   # delete rows with missing on variables in the model
   data.temp <- data
   m <- model.matrix(object = formula, data = data.temp)
@@ -588,6 +591,9 @@ standardize_parfrailty <- function(formula,
                                    reference = NULL,
                                    transforms = NULL) {
   call <- match.call()
+
+  ## tibbles and data.tables do not support the base indexing used below
+  data <- as.data.frame(data)
 
   if (!inherits(values, c("data.frame", "list"))) {
     stop("values is not an object of class list or data.frame")

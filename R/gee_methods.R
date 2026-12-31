@@ -93,6 +93,8 @@ standardize_gee <- function(formula, link = "identity", data, values, clusterid,
     stop("values is not an object of class list or data.frame")
   }
 
+  ## tibbles and data.tables do not support the base indexing used below
+  data <- as.data.frame(data)
   n <- nrow(data)
 
   ## Check that the names of values appear in the data

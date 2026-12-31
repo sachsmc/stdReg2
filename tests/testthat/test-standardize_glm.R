@@ -99,7 +99,7 @@ test_that("check estimates and standard errors standardize_glm (case-control est
     p_population = 19.3 / 100000
   ))
   expect_equal(x$res_contrast[[1]]$estimates$estimates, c(0.000127787218723152, 0.00057018810096904), tolerance = 1e-5)
-  expect_equal(x$res_contrast[[1]]$estimates$se, c(1.68549810412155e-05, 0.000218937483527179), tolerance = 5e-4)
+  expect_equal(x$res_contrast[[1]]$estimates$se / c(1.68549810412155e-05, 0.000218937483527179), c(1, 1), tolerance = 5e-4)
 })
 
 test_that("check estimates and standard errors standardize_glm (dr estimator)", {
@@ -150,3 +150,25 @@ test_that("variance correct for gaussian glm", {
 
 })
 
+test_that("clustered standard errors agree with the cluster jackknife", {
+
+  set.seed(1)
+  m <- 100
+  id <- rep(seq_len(m), each = 4)
+  u <- rep(rnorm(m), each = 4)
+  Z <- rnorm(4 * m) + u
+  X <- rbinom(4 * m, 1, plogis(Z / 2))
+  dd <- data.frame(id, X, Z, Y = X + Z + u + rnorm(4 * m))
+
+  means <- function(d) {
+    fit <- lm(Y ~ X * Z, data = d)
+    sapply(0:1, \(x) mean(predict(fit, newdata = transform(d, X = x))))
+  }
+  jack <- sapply(seq_len(m), \(i) means(dd[dd$id != i, ]))
+  se_jack <- sqrt((m - 1) / m * rowSums((jack - rowMeans(jack))^2))
+
+  fit <- standardize_glm(Y ~ X * Z, data = dd, values = list(X = 0:1),
+                         clusterid = "id")
+  expect_equal(tidy(fit)$Std.Error, se_jack, tolerance = 0.05)
+
+})
