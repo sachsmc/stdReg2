@@ -1,5 +1,7 @@
 # stdReg2 1.0.8
 * Bugfix: bread/meat in standardize_glm variance calculation. Thanks @lorenzoFabbri
+* Bugfix: standardize_glm standard errors for the means were wrong when clusterid or case_control = TRUE was used, or the outcome model was misspecified, because of a sign error (since 1.0.5)
+* Bugfix: standardize_glm and standardize_gee with clusterid, and standardize_coxph, gave incorrect results without warning when data was a tibble (with measure = "rmean" also for a data.table)
 
 # stdReg2 1.0.7
 * setDtthreads for examples

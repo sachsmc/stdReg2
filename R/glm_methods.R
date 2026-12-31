@@ -178,6 +178,8 @@ standardize_glm <- function(formula,
                             family = "gaussian",
                             reference = NULL,
                             transforms = NULL) {
+  ## tibbles and data.tables do not support the base indexing used below
+  data <- as.data.frame(data)
   n <- nrow(data)
 
   if (!inherits(values, c("data.frame", "list"))) {
